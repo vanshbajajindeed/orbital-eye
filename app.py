@@ -1,14 +1,37 @@
+import os
+from flask_cors import CORS
+
 from flask import Flask, render_template, request, jsonify, session
 from predictor import get_passes, get_live_telemetry, calculate_visibility, calculate_future_orbit_path, get_satellite_object, get_weather_forecast
 import datetime
 from zoneinfo import ZoneInfo
 
 app = Flask(__name__)
+raw_origins = os.getenv("CORS_ORIGINS", "*")
+cors_origins = (
+    "*"
+    if raw_origins.strip() == "*"
+    else [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+)
+CORS(app, resources={r"/*": {"origins": cors_origins}})
+
 app.secret_key = 'orbital-eye-super-secret-key-123'
 
 def utc_to_local(skyfield_datetime, tz_str):
     utc_dt = skyfield_datetime.utc_datetime()
     return utc_dt.astimezone(ZoneInfo(tz_str)).strftime('%H:%M:%S')
+
+@app.context_processor
+def inject_asset_config():
+    static_base_url = os.getenv("STATIC_BASE_URL", "").rstrip("/")
+    return {
+        "static_base_url": static_base_url,
+        "api_base_url": os.getenv("API_BASE_URL", "").rstrip("/"),
+    }
+
+@app.route("/")
+def index():
+    return render_template("index.html")
 
 @app.route('/set-location', methods=['POST'])
 def set_location():
