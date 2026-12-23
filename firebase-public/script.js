@@ -46,7 +46,7 @@ function sendLocationToServer(position) {
         body: JSON.stringify({ latitude: lat, longitude: lon, elevation: alt, timezone: tz })
     })
     .then(r => r.json())
-    .then(data => { if (data.status === 'success') window.location.reload(); })
+    .then(data => { if (data.status === 'success') console.log('Location updated (reload disabled to prevent loop).'); })
     .catch(err => console.warn("Location sync failed:", err));
 }
 
@@ -334,7 +334,7 @@ function startLiveTracking(satelliteName, displayElement) {
                 displayElement.innerHTML = "PASS COMPLETED. ADJUSTING LOGS...";
                 clearInterval(liveTrackingInterval);
                 liveTrackingInterval = null;
-                setTimeout(() => window.location.reload(), 3000);
+                console.warn('Auto-reload suppressed to prevent refresh loop.');
             }
         })
         .catch(() => { displayElement.innerHTML = "TELEMETRY SIGNAL LOST"; });
