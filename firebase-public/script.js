@@ -1,3 +1,4 @@
+window.__origReload = window.location.reload.bind(window.location); window.location.reload = function(){ console.warn("Blocked reload"); };
 // ─── GLOBALS ────────────────────────────────────────────────────────────────
 let myGlobe;
 let orbitPoints       = [];
